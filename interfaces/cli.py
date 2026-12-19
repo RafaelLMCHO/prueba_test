@@ -7,7 +7,7 @@ lee entradas del usuario, llama al gestor y muestra resultados.
 
 from __future__ import annotations
 
-from domain.tarea import TituloInvalidoError
+from domain.tarea import TareaNoEncontradaError, TituloInvalidoError
 from services.gestor_tareas import GestorTareas
 
 
@@ -15,6 +15,7 @@ def mostrar_menu() -> None:
     """Imprime las opciones disponibles en consola."""
     print("\n=== Gestor de Tareas ===")
     print("1. Añadir tarea")
+    print("2. Eliminar tarea")
     print("0. Salir")
 
 
@@ -27,6 +28,16 @@ def pedir_opcion() -> str:
     return input("Selecciona una opción: ").strip()
 
 
+def pedir_id() -> int:
+    """Pide un ID numérico al usuario.
+
+    La conversión a entero se hace aquí (capa de interfaz) porque es un asunto
+    de formato de entrada, no una regla de negocio del dominio.
+    """
+    valor = input("ID de la tarea: ").strip()
+    return int(valor)
+
+
 def opcion_agregar(gestor: GestorTareas) -> None:
     """Pide el título y delega la creación de la tarea al gestor."""
     titulo = input("Título de la tarea: ")
@@ -36,6 +47,20 @@ def opcion_agregar(gestor: GestorTareas) -> None:
     except TituloInvalidoError as error:
         # Mostramos un mensaje amigable; la excepción viene del dominio porque
         # la regla "título no vacío" es una regla de negocio.
+        print(f"Error: {error}")
+
+
+def opcion_eliminar(gestor: GestorTareas) -> None:
+    """Pide un ID y delega la eliminación al gestor."""
+    try:
+        tarea_id = pedir_id()
+        tarea = gestor.eliminar(tarea_id)
+        print(f"Tarea eliminada: [id={tarea.id}] {tarea.titulo}")
+    except ValueError:
+        # Ocurre cuando el usuario escribe algo que no se puede convertir a int.
+        print("Error: el ID debe ser un número entero.")
+    except TareaNoEncontradaError as error:
+        # El gestor lanza esta excepción cuando el ID no existe.
         print(f"Error: {error}")
 
 
@@ -51,6 +76,8 @@ def ejecutar() -> None:
 
         if opcion == "1":
             opcion_agregar(gestor)
+        elif opcion == "2":
+            opcion_eliminar(gestor)
         elif opcion == "0":
             print("Hasta luego.")
             break

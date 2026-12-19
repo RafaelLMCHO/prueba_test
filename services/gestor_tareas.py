@@ -6,7 +6,7 @@ ella para no duplicar reglas ni acceso a datos.
 
 from __future__ import annotations
 
-from domain.tarea import Tarea
+from domain.tarea import Tarea, TareaNoEncontradaError
 
 
 class GestorTareas:
@@ -39,4 +39,19 @@ class GestorTareas:
         # Avanzamos el contador después de asignarlo para que el próximo alta
         # reciba un ID distinto. No se decrementa al eliminar (regla de negocio).
         self._siguiente_id += 1
+        return tarea
+
+    def eliminar(self, tarea_id: int) -> Tarea:
+        """Elimina una tarea por su ID y la devuelve.
+
+        Si el ID no existe, lanza TareaNoEncontradaError para que la interfaz
+        decida cómo mostrar el error (mensaje en CLI o 404 en API).
+        """
+        # pop intenta sacar la tarea del diccionario. Si no está, devuelve None
+        # (el valor por defecto que pasamos) y así podemos lanzar la excepción
+        # de dominio de forma explícita.
+        tarea = self._tareas.pop(tarea_id, None)
+        if tarea is None:
+            raise TareaNoEncontradaError(tarea_id)
+        # No tocamos _siguiente_id: los IDs eliminados no se reutilizan.
         return tarea
