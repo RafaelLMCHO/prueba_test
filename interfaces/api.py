@@ -102,3 +102,13 @@ def completar_tarea(tarea_id: int) -> TareaResponse:
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(error),
         ) from error
+
+
+@app.get("/tareas", response_model=list[TareaResponse], status_code=status.HTTP_200_OK)
+def listar_tareas_pendientes() -> list[TareaResponse]:
+    """GET /tareas: devuelve solo las tareas pendientes (200 OK).
+
+    El filtro por estado no se hace aquí: la API pide al gestor la lista ya
+    filtrada, de modo que la regla de negocio sigue en un único lugar.
+    """
+    return [tarea_a_respuesta(tarea) for tarea in gestor.listar_pendientes()]
