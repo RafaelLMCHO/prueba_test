@@ -93,3 +93,14 @@ class GestorTareas:
         estructura interna del gestor.
         """
         return [tarea for tarea in self._tareas.values() if not tarea.completada]
+
+    def obtener(self, tarea_id: int) -> Tarea:
+        """Devuelve una tarea por ID, sin modificarla.
+
+        La API usa este método para el endpoint GET /tareas/{id}. Si el ID no
+        existe, lanza TareaNoEncontradaError para traducirlo a 404.
+        """
+        tarea = self._tareas.get(tarea_id)
+        if tarea is None:
+            raise TareaNoEncontradaError(tarea_id)
+        return tarea

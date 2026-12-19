@@ -112,3 +112,16 @@ def listar_tareas_pendientes() -> list[TareaResponse]:
     filtrada, de modo que la regla de negocio sigue en un único lugar.
     """
     return [tarea_a_respuesta(tarea) for tarea in gestor.listar_pendientes()]
+
+
+@app.get("/tareas/{tarea_id}", response_model=TareaResponse, status_code=status.HTTP_200_OK)
+def obtener_tarea(tarea_id: int) -> TareaResponse:
+    """GET /tareas/{id}: devuelve los detalles de una tarea (200 OK / 404)."""
+    try:
+        tarea = gestor.obtener(tarea_id)
+        return tarea_a_respuesta(tarea)
+    except TareaNoEncontradaError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(error),
+        ) from error
