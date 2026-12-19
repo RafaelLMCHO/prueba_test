@@ -83,3 +83,22 @@ def eliminar_tarea(tarea_id: int) -> TareaResponse:
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(error),
         ) from error
+
+
+@app.put("/tareas/{tarea_id}", response_model=TareaResponse, status_code=status.HTTP_200_OK)
+def completar_tarea(tarea_id: int) -> TareaResponse:
+    """PUT /tareas/{id}: marca una tarea como completada (200 OK / 404).
+
+    Usamos PUT porque la operación reemplaza el estado de la tarea (pasa a
+    completada). La lógica del cambio sigue en el dominio; aquí solo traducimos
+    el error de dominio a HTTP.
+    """
+    try:
+        tarea = gestor.completar(tarea_id)
+        return tarea_a_respuesta(tarea)
+    except TareaNoEncontradaError as error:
+        # Mismo criterio que en DELETE: ID inexistente se traduce a 404.
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(error),
+        ) from error
