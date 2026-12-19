@@ -1,0 +1,15 @@
+# Archivos generados por Python (bytecode/cache)
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Entornos virtuales locales
+.venv/
+venv/
+env/
+
+# Archivos del editor/sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
