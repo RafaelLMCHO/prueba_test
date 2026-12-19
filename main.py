@@ -66,3 +66,17 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# Diseño: se eligió una arquitectura en capas ligera (domain, repositories,
+# services e interfaces) para que la CLI y la API compartan el mismo servicio
+# GestorTareas y no dupliquen reglas de negocio ni acceso a datos. Dentro del
+# gestor las tareas se guardan en un dict por ID para buscar, actualizar y
+# eliminar en O(1); los IDs son autoincrementalmente generados por el gestor y
+# su contador (siguiente_id) se persiste junto a las tareas en un archivo .txt
+# con JSON legible, de modo que no se reutilicen ni aun tras borrar la última
+# tarea. El repositorio se inyecta por constructor y es el único que toca el
+# archivo (creándolo y tolerando contenidos vacíos o corruptos), mientras que
+# la CLI y FastAPI solo delegan en el gestor y traducen sus excepciones a
+# mensajes o códigos HTTP; así cualquier cambio en la lógica de negocio afecta
+# a las dos interfaces a la vez sin replicar código.
