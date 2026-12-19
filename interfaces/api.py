@@ -65,3 +65,21 @@ def crear_tarea(datos: TareaCreate) -> TareaResponse:
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(error),
         ) from error
+
+
+@app.delete("/tareas/{tarea_id}", response_model=TareaResponse, status_code=status.HTTP_200_OK)
+def eliminar_tarea(tarea_id: int) -> TareaResponse:
+    """DELETE /tareas/{id}: elimina una tarea y devuelve 200 OK.
+
+    FastAPI convierte el parámetro de ruta a int. Si no se puede, responde 422.
+    Si el ID no existe, el error de dominio se traduce a 404.
+    """
+    try:
+        tarea = gestor.eliminar(tarea_id)
+        return tarea_a_respuesta(tarea)
+    except TareaNoEncontradaError as error:
+        # Convertimos la excepción de dominio en un código HTTP claro: 404.
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(error),
+        ) from error
