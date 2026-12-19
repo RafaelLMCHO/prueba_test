@@ -16,6 +16,7 @@ def mostrar_menu() -> None:
     print("\n=== Gestor de Tareas ===")
     print("1. Añadir tarea")
     print("2. Eliminar tarea")
+    print("3. Marcar tarea como completada")
     print("0. Salir")
 
 
@@ -64,6 +65,19 @@ def opcion_eliminar(gestor: GestorTareas) -> None:
         print(f"Error: {error}")
 
 
+def opcion_completar(gestor: GestorTareas) -> None:
+    """Pide un ID y delega al gestor el cambio de estado a completada."""
+    try:
+        tarea_id = pedir_id()
+        tarea = gestor.completar(tarea_id)
+        print(f"Tarea completada: [id={tarea.id}] {tarea.titulo}")
+    except ValueError:
+        print("Error: el ID debe ser un número entero.")
+    except TareaNoEncontradaError as error:
+        # Si el ID no existe, mostramos el mensaje de la excepción de dominio.
+        print(f"Error: {error}")
+
+
 def ejecutar() -> None:
     """Inicia el bucle principal del menú de consola."""
     # Se crea una sola instancia del gestor para que las tareas vivan en memoria
@@ -78,6 +92,8 @@ def ejecutar() -> None:
             opcion_agregar(gestor)
         elif opcion == "2":
             opcion_eliminar(gestor)
+        elif opcion == "3":
+            opcion_completar(gestor)
         elif opcion == "0":
             print("Hasta luego.")
             break

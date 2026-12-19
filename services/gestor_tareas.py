@@ -55,3 +55,16 @@ class GestorTareas:
             raise TareaNoEncontradaError(tarea_id)
         # No tocamos _siguiente_id: los IDs eliminados no se reutilizan.
         return tarea
+
+    def completar(self, tarea_id: int) -> Tarea:
+        """Marca como completada la tarea indicada por ID.
+
+        Busca la tarea en el diccionario. Si no existe, lanza
+        TareaNoEncontradaError. Si existe, delega el cambio de estado al método
+        de la entidad para mantener la lógica del dominio encapsulada.
+        """
+        tarea = self._tareas.get(tarea_id)
+        if tarea is None:
+            raise TareaNoEncontradaError(tarea_id)
+        tarea.marcar_completada()
+        return tarea
