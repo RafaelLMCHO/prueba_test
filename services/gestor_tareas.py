@@ -1,0 +1,42 @@
+"""Servicio de lógica de negocio del gestor de tareas.
+
+Esta clase concentra las operaciones del sistema. La CLI y la API delegan en
+ella para no duplicar reglas ni acceso a datos.
+"""
+
+from __future__ import annotations
+
+from domain.tarea import Tarea
+
+
+class GestorTareas:
+    """Coordina las operaciones sobre las tareas usando memoria en un diccionario.
+
+    Recibe (más adelante) un repositorio por constructor para persistir datos.
+    Por ahora trabaja solo en memoria para construir la funcionalidad paso a paso.
+    """
+
+    def __init__(self) -> None:
+        # Usamos un dict indexado por ID (dict[int, Tarea]) en lugar de una lista.
+        # La razón es eficiencia y simplicidad de acceso: buscar, obtener, actualizar
+        # o eliminar por id es O(1) en promedio con un diccionario. Con una lista
+        # habría que recorrer los elementos hasta encontrar el id (O(n)).
+        self._tareas: dict[int, Tarea] = {}
+
+        # Contador autoincremental de IDs. Lo lleva el gestor (nunca el usuario).
+        # Solo aumenta y nunca se reutiliza, incluso si se eliminan tareas. Esto
+        # evita colisiones y hace que los IDs sean estables en el tiempo.
+        self._siguiente_id: int = 1
+
+    def agregar(self, titulo: str) -> Tarea:
+        """Crea una tarea nueva con estado pendiente y la guarda en memoria.
+
+        La validación del título la hace la entidad Tarea; aquí se asigna el ID
+        y se registra la tarea en la estructura de datos.
+        """
+        tarea = Tarea(id=self._siguiente_id, titulo=titulo)
+        self._tareas[tarea.id] = tarea
+        # Avanzamos el contador después de asignarlo para que el próximo alta
+        # reciba un ID distinto. No se decrementa al eliminar (regla de negocio).
+        self._siguiente_id += 1
+        return tarea
