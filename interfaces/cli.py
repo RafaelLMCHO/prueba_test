@@ -17,6 +17,7 @@ def mostrar_menu() -> None:
     print("1. Añadir tarea")
     print("2. Eliminar tarea")
     print("3. Marcar tarea como completada")
+    print("4. Listar tareas pendientes")
     print("0. Salir")
 
 
@@ -78,6 +79,22 @@ def opcion_completar(gestor: GestorTareas) -> None:
         print(f"Error: {error}")
 
 
+def opcion_listar_pendientes(gestor: GestorTareas) -> None:
+    """Muestra por pantalla solo las tareas pendientes.
+
+    La CLI no filtra por su cuenta: pide la lista ya filtrada al gestor, que es
+    quien conoce la regla de negocio ("pendiente" = no completada).
+    """
+    pendientes = gestor.listar_pendientes()
+    if not pendientes:
+        print("No hay tareas pendientes.")
+        return
+
+    print("Tareas pendientes:")
+    for tarea in pendientes:
+        print(f"- [id={tarea.id}] {tarea.titulo}")
+
+
 def ejecutar() -> None:
     """Inicia el bucle principal del menú de consola."""
     # Se crea una sola instancia del gestor para que las tareas vivan en memoria
@@ -94,6 +111,8 @@ def ejecutar() -> None:
             opcion_eliminar(gestor)
         elif opcion == "3":
             opcion_completar(gestor)
+        elif opcion == "4":
+            opcion_listar_pendientes(gestor)
         elif opcion == "0":
             print("Hasta luego.")
             break

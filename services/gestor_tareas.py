@@ -68,3 +68,12 @@ class GestorTareas:
             raise TareaNoEncontradaError(tarea_id)
         tarea.marcar_completada()
         return tarea
+
+    def listar_pendientes(self) -> list[Tarea]:
+        """Devuelve las tareas que aún no están completadas.
+
+        Recorre los valores del diccionario y filtra por estado. Se devuelve una
+        lista nueva para que la interfaz pueda recorrerla sin depender de la
+        estructura interna del gestor.
+        """
+        return [tarea for tarea in self._tareas.values() if not tarea.completada]
